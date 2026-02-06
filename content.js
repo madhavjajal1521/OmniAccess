@@ -4,12 +4,13 @@ console.warn("🚀 OmniAccess Loaded and Watching URL:", window.location.href);
 let model = null;
 
 // Audio Feedback Layer
-async function speak(text) {
+// Audio Feedback Layer
+async function speak(text, cancelPrevious = true) {
     const settings = await chrome.storage.local.get(['voiceEnabled']);
-    if (settings.voiceEnabled === false) return; // Don't speak if disabled
+    if (settings.voiceEnabled === false) return;
 
     if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        if (cancelPrevious) window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.rate = 1.0;
         window.speechSynthesis.speak(utterance);
@@ -228,6 +229,7 @@ async function runScan() {
     
     try {
         await initAI();
+        await speak("OmniAccess is now scanning your digital environment. Please wait.", true);
         sendStatus("Scanning page...");
         const results = await axe.run();
         
@@ -238,6 +240,11 @@ async function runScan() {
         for (const violation of results.violations) {
             totalIssues += violation.nodes.length;
             
+            // Narrate violation category and solution
+            const tagNames = [...new Set(violation.nodes.map(n => document.querySelector(n.target[0])?.tagName.toLowerCase() || 'element'))];
+            const tagStr = tagNames.join('s and ');
+            await speak(`Found ${violation.nodes.length} issues in ${tagStr} elements. ${violation.help}.`, false);
+
             for (const node of violation.nodes) {
                 const selector = node.target[0];
                 const el = document.querySelector(selector);
@@ -250,10 +257,8 @@ async function runScan() {
                     tag: el.tagName.toLowerCase()
                 });
 
-                // 1. Visually Show the issue first (Red)
                 highlightViolation(el, violation);
 
-                // 2. Attempt AI Healing
                 let success = false;
                 if (violation.id === 'image-alt' && model) {
                     success = await healOneImage(el, selector);
@@ -265,8 +270,8 @@ async function runScan() {
             }
         }
         
-        const summary = `Found ${totalIssues} issues. AI healed ${healedCount} elements.`;
-        speak(summary);
+        const summary = `Scan finished. Total of ${totalIssues} issues identified. AI successfully repaired ${healedCount} elements.`;
+        await speak(summary, false);
 
         chrome.runtime.sendMessage({
             type: "SCAN_RESULTS",
@@ -307,6 +312,7 @@ chrome.runtime.onMessage.addListener((request) => {
 
 // Initial Start
 setTimeout(() => {
-    applyMemory(); // Instant recovery
-    runScan();     // Initial AI scan
+    applyMemory(); // Only apply known fixes instantly
+    console.warn("🛡️ OmniAccess: Auto-scan disabled. Waiting for user to click RE-SCAN.");
+    sendStatus("Ready for manual scan.");
 }, 3000);

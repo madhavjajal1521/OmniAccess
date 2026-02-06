@@ -36,12 +36,29 @@ voiceToggle.addEventListener('change', () => {
     addLog(`Audio assistance ${voiceToggle.checked ? 'enabled' : 'disabled'}`, 'info');
 });
 
+const rescanBtn = document.getElementById('rescanBtn');
+
+async function requestScan() {
+    try {
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tabs && tabs[0] && tabs[0].url.startsWith('http')) {
+            chrome.tabs.sendMessage(tabs[0].id, { type: "TRIGGER_SCAN" });
+            addLog("Manual scan triggered...", 'info');
+        } else {
+            addLog("Navigate to a webpage to scan.", 'error');
+        }
+    } catch (e) {
+        addLog("Scan Trigger Failed", 'error');
+    }
+}
+
 rescanBtn.addEventListener('click', () => {
     requestScan();
-    addLog("Manual re-scan requested...");
+    addLog("Manual re-scan requested...", 'info');
 });
 
-requestScan();
+// User requested manual only: "if the user clicks to start scan not automatically"
+// So we DO NOT call requestScan() here anymore.
 
 const issueNavigator = document.getElementById('issue-navigator');
 const issueDetail = document.getElementById('issue-detail');
