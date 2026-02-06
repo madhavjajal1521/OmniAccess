@@ -3,7 +3,7 @@
   "name": "OmniAccess AI",
   "version": "1.0",
   "description": "Autonomous AI-powered web accessibility healer.",
-  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel", "tabs"],
   "background": {
     "service_worker": "background.js"
   },
