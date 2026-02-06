@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OmniAccess AI</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+        }
+        body { 
+            width: 280px; 
+            padding: 20px; 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg);
+            color: white;
+            margin: 0;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .logo {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 6px;
+        }
+        h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+        .status-container {
+            background: var(--card);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            margin-top: 10px; 
+            cursor: pointer; 
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        #openDashboard {
+            background: var(--primary);
+            color: white;
+        }
+        #openDashboard:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        #toggleAudio {
+            background: rgba(255,255,255,0.05);
+            color: #94a3b8;
+        }
+        #toggleAudio:hover {
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo"></div>
+        <h2>OmniAccess</h2>
+    </div>
+    <div class="status-container">
+        <span>System Status</span>
+        <span style="color: #10b981"><span class="dot"></span>Live</span>
+    </div>
+    <button id="openDashboard">Launch Dashboard</button>
+    <button id="toggleAudio">Audio Assistance</button>
+    <script src="popup.js"></script>
+</body>
+</html>

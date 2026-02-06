@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "OmniAccess AI",
+  "version": "1.0",
+  "description": "Autonomous AI-powered web accessibility healer.",
+  "permissions": ["storage", "activeTab", "scripting", "sidePanel"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["axe.min.js", "tf-core.min.js", "tf-backend-cpu.min.js", "tf-converter.min.js", "coco-ssd.min.js", "content.js"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}
