@@ -104,7 +104,7 @@ async function requestScan() {
     }
 
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tabs || tabs[0] || tabs[0].url || tabs[0].url.startsWith("http")) {
+    if (tabs && tabs[0] && tabs[0].url && tabs[0].url.startsWith("http")) {
       chrome.tabs.sendMessage(tabs[0].id, { type: "TRIGGER_SCAN" });
       addLog("🔍 Re-scanning page (history preserved)...", "info");
     } else {
@@ -209,34 +209,49 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
-// Detect page navigation and auto-trigger scan
+// Detect tab switch or navigation — stop previous scan and reset to original state
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  // Check if the updated tab is the active one in the current window
-  // and if the page has finished loading
   if (changeInfo.status === "complete" && tab.active) {
     chrome.windows.getCurrent((window) => {
       if (window.id === tab.windowId) {
-        // Determine if it's a valid web page
-        if (tab.url && tab.url.startsWith("http")) {
-          addLog(`Navigation to ${new URL(tab.url).hostname} is done`, "info");
-          addLog("Stopping previous activities...", "info");
-
-          // Stop any ongoing speech/scan
-          if (window.speechSynthesis) {
-            window.speechSynthesis.cancel();
-          }
-          chrome.tabs
-            .sendMessage(tab.id, { type: "STOP_SPEECH" })
-            .catch(() => {});
-
-          // Trigger new scan
-          addLog("Re-started scanning this page...", "info");
-          // Small delay to ensure content script is ready
-          setTimeout(() => {
-            requestScan();
-          }, 500);
-        }
+        resetToOriginalState(tab);
       }
     });
   }
 });
+
+chrome.tabs.onActivated.addListener((activeInfo) => {
+  chrome.tabs.get(activeInfo.tabId, (tab) => {
+    if (chrome.runtime.lastError) return;
+    resetToOriginalState(tab);
+  });
+});
+
+function resetToOriginalState(tab) {
+  // Stop any ongoing speech
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+
+  // Tell the previous/current content script to stop speech
+  if (tab && tab.id) {
+    chrome.tabs.sendMessage(tab.id, { type: "STOP_SPEECH" }).catch(() => {});
+  }
+
+  // Reset UI to initial state
+  violationCount.textContent = "-";
+  healedCount.textContent = "-";
+  audioSummary.textContent = "Analyzing your digital environment...";
+  issueList = [];
+  currentIssueIndex = 0;
+  if (issueNavigator) {
+    issueNavigator.style.display = "none";
+  }
+
+  if (tab && tab.url && tab.url.startsWith("http")) {
+    addLog(`Switched to ${new URL(tab.url).hostname} — scan stopped & reset`, "info");
+    addLog("Click RE-SCAN PAGE to scan this page.", "info");
+  } else {
+    addLog("Tab changed — ready for manual scan.", "info");
+  }
+}

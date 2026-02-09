@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OmniAccess AI",
-  "version": "1.0",
-  "description": "Autonomous AI-powered web accessibility healer.",
+  "version": "1.0.0",
+  "description": "Autonomous AI-powered web accessibility scanner and healer. Detects WCAG violations, auto-repairs missing alt text and ARIA labels using on-device AI, and provides audio narration for visually impaired users.",
   "permissions": ["storage", "activeTab", "scripting", "sidePanel", "tabs"],
   "background": {
     "service_worker": "background.js"
@@ -13,8 +13,18 @@
       "js": ["axe.min.js", "tf-core.min.js", "tf-backend-cpu.min.js", "tf-converter.min.js", "coco-ssd.min.js", "content.js"]
     }
   ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
   "side_panel": {
     "default_path": "sidepanel.html"
